@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/reminder",
+      "schedule": "*/5 * * * *",
+      "httpMethod": "POST",
+      "headers": {
+        "x-cron-secret": "${CRON_SECRET}"
+      }
+    }
+  ]
+}

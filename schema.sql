@@ -22,6 +22,8 @@ create table if not exists public.households (
   recovery_schedule text not null default 'B',
   reminder_time text not null default '08:00',
   invite_code text unique,
+  vacation_start date,
+  vacation_end date,
   created_at timestamptz not null default now()
 );
 
@@ -39,6 +41,9 @@ create table if not exists public.household_members (
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   display_name text,
+  reminder_time text not null default '08:00',
+  mute_until timestamptz,
+  last_daily_sent_date date,
   onboarding_done boolean not null default false,
   created_at timestamptz not null default now()
 );
