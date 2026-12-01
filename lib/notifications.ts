@@ -11,10 +11,10 @@ import {
   effectiveFreq,
   mistingDue,
   type Plant,
-} from "./plants"
-import { currentRecoveryStep } from "./protocols"
+} from "./plants.ts"
+import { currentRecoveryStep } from "./protocols.ts"
 
-type NotificationPlantRow = {
+export type NotificationPlantRow = {
   plant_id: string
   plant_name: string
   plant_status: string
@@ -56,7 +56,7 @@ export type PlantAdvice = {
   recoveryDue: boolean
 }
 
-type HouseholdAdvice = {
+export type HouseholdAdvice = {
   household_id: string
   household_name: string
   summerStart: number

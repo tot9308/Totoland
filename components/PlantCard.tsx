@@ -66,23 +66,25 @@ export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summe
         {due === null ? (
           <span>Sin riegos registrados</span>
         ) : overdue ? (
-          <span className="font-medium">⚠ Toca regar · {Math.abs(due)} día{Math.abs(due) !== 1 ? "s" : ""} de retraso</span>
+          <span className="font-medium">
+            ⚠ Toca regar · {Math.abs(due)} día{Math.abs(due) !== 1 ? "s" : ""} de retraso
+            {amount?.kind === "deep" && " (profundo)"}
+          </span>
         ) : due === 0 ? (
-          <span className="font-medium">💧 Toca regar hoy</span>
+          <span className="font-medium">
+            {amount?.kind === "deep" ? "🚿" : "💧"} Toca regar hoy
+            {amount?.kind === "deep" && " (profundo)"}
+          </span>
         ) : (
           <span>
-            Próximo riego en <b>{due} día{due !== 1 ? "s" : ""}</b>
+            {amount?.kind === "deep" ? "🚿" : "💧"} Próximo riego{" "}
+            {amount?.kind === "deep" ? "profundo" : ""} en <b>{due} día{due !== 1 ? "s" : ""}</b>
             {due <= 4 && (
               <span className="font-medium"> ({DIA_NOMBRE[new Date(Date.now() + due * 86400000).getDay()]})</span>
             )}
           </span>
         )}
         {freq && <span className="block text-[10px] opacity-70">cada {freq} d</span>}
-        {amount && amount.kind === "deep" && (
-          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#3f6f8a]/15 px-2 py-0.5 text-[10px] font-semibold text-[#2f5a6a]">
-            🚿 Riego profundo: deja que drene
-          </span>
-        )}
         {amount && amount.kind === "light" && (
           <span className="block text-[10px] opacity-70">💧 {amount.min}–{amount.max} ml</span>
         )}
