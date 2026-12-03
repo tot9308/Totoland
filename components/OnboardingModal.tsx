@@ -3,11 +3,41 @@
 import { useState } from "react"
 
 const STEPS = [
-  { icon: "👋", title: "Bienvenido a Totoland", text: "Tu casa, tus plantas, sin olvidos. Esto es lo esencial en 20 segundos." },
-  { icon: "💧", title: "Regar sin pensar", text: "El botón verde te dice qué toca hoy. Si te equivocas al registrar, puedes deshacer desde el aviso de abajo." },
-  { icon: "🚦", title: "La salud, de un vistazo", text: "Marca 🟢 🟡 🔴 cómo ves cada planta. Si algo empeora, la app te insiste y te ofrece el diagnóstico por síntomas." },
-  { icon: "🩺", title: "Y si se pone mala", text: "Enfermería te guía día a día con un plan de recuperación. No estás solo ante la plaga." },
-  { icon: "🔔", title: "Que no se te olvide", text: "Activa los avisos en Ajustes y elige tu hora. Fin del tour: a cuidar 🌿" },
+  {
+    icon: "👋",
+    title: "Bienvenido a Totoland",
+    text: "Tu casa, tus plantas, sin olvidos. Esto es lo esencial en menos de un minuto.",
+  },
+  {
+    icon: "💧",
+    title: "Riega cada X días",
+    text: "Cada planta tiene su propia frecuencia: cada cuántos días toca regar. La app te avisa cuando es el momento. En verano suele ser más seguido que en invierno.",
+  },
+  {
+    icon: "🔄",
+    title: "Sincroniza tus riegos",
+    text: "Si tienes varias plantas, anclalas a días fijos de la semana (por ejemplo: lunes y jueves) para regar en tandas. Usa el botón “🔄 Sincronizar” del menú.",
+  },
+  {
+    icon: "🚰",
+    title: "¿Tu maceta tiene drenaje?",
+    text: "Dilo en cada ficha. Si no tiene agujero, la app limita el agua y nunca hace riego profundo, para evitar encharcar las raíces.",
+  },
+  {
+    icon: "🌫️",
+    title: "Pulveriza (opcional)",
+    text: "Algunas plantas (helechos, calateas) necesitan humedad en las hojas. Actívalo y elige cada cuántos días quieres pulverizar.",
+  },
+  {
+    icon: "🩺",
+    title: "Salud y recuperación",
+    text: "Marca 🟢 🟡 🔴 cómo ves cada planta. Si algo empeora, Enfermería te guía día a día con un plan de recuperación.",
+  },
+  {
+    icon: "🔔",
+    title: "Que no se te olvide",
+    text: "Activa los avisos en Ajustes y elige tu hora diaria. Fin del tour: a cuidar 🌿",
+  },
 ]
 
 export default function OnboardingModal({ onDone }: { onDone: () => void }) {

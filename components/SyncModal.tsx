@@ -135,15 +135,19 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
       <div className="max-h-[88vh] w-full max-w-lg overflow-y-auto rounded-xl bg-[#faf7f0] p-5 shadow-xl">
         <h2 className="mb-1 text-lg font-semibold text-stone-800">🔄 Sincronizar riegos</h2>
+        <p className="mb-2 text-xs text-stone-600">
+          Ancla cada planta a días fijos de la semana (ej. lunes y jueves) para regar en tandas y no
+          andar buscando cuál toca cada día.
+        </p>
         <p className="mb-3 text-xs text-stone-600">
-          Con ciclo de 7 (o 14) días, ancla cada planta a días fijos de la semana para que no se
-          desfasen. Con otros ciclos (5, 10…) el patrón rota y se ajustan solo las frecuencias.
+          <strong>Ejemplo:</strong> ciclo de 7 días, día del grupo lunes → las plantas seleccionadas se
+          riegan los lunes y se anclan a esa fecha. En invierno se ajusta solo la frecuencia, no el día.
         </p>
 
         {!weekly && (
           <p className="mb-3 rounded bg-[#efe3c8] p-2 text-xs text-stone-700">
             ⚠️ El ciclo de {cycle} días no es semanal: los riegos rotarán por los días de la semana
-            y no se anclarán a un día fijo.
+            y no se anclan a un día fijo.
           </p>
         )}
 
@@ -177,6 +181,12 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
             className="mt-1 w-full rounded border border-stone-300 px-2 py-2" />
         </label>
 
+        {plants.some(p => p.status !== "dead" && !p.watering_frequency_days) && (
+          <p className="mb-2 rounded bg-[#fef3c7] p-2 text-xs text-[#854d0e]">
+            ⚠️ Algunas plantas no tienen frecuencia de riego asignada. Ábrelas en su ficha antes de
+            sincronizar.
+          </p>
+        )}
         <ul className="mb-3 space-y-1">
           {rows.map(r => (
             <li key={r.p.id} className="flex items-center justify-between gap-2 rounded bg-stone-100 px-3 py-2 text-sm">
