@@ -3,7 +3,6 @@
     {
       "path": "/api/reminder",
       "schedule": "0 8 * * *",
-      "httpMethod": "POST",
       "headers": {
         "x-cron-secret": "${CRON_SECRET}"
       }
@@ -11,7 +10,6 @@
     {
       "path": "/api/snapshot",
       "schedule": "0 2 * * *",
-      "httpMethod": "POST",
       "headers": {
         "x-cron-secret": "${CRON_SECRET}"
       }
