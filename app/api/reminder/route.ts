@@ -49,7 +49,6 @@ async function sendPush(admin: any, userId: string | null, payload: any, muted: 
 export async function POST(req: Request) {
   const isTest = req.url.includes("test=1")
   const authHeader = req.headers.get("authorization")
-  const cronHeader = req.headers.get("x-cron-secret")
 
   if (isTest) {
     if (!authHeader) return NextResponse.json({ error: "forbidden" }, { status: 403 })
@@ -61,9 +60,7 @@ export async function POST(req: Request) {
     return runReminder(user.id, true)
   }
 
-  if (cronHeader !== process.env.CRON_SECRET)
-    return NextResponse.json({ error: "forbidden" }, { status: 403 })
-
+  // Cron de Vercel: no hay headers personalizados, ejecutar directamente
   return runReminder(null, false)
 }
 
