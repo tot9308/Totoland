@@ -472,7 +472,7 @@ export default function Home({ session }: { session: Session }) {
                   summerEnd={summerEnd}
                   health={hh?.health}
                   onWater={() => quickEvent(p, "watering")}
-                  onWaterMist={() => water([p], true)}
+                  onMist={() => quickEvent(p, "misting")}
                 />
                 {nudge && (
                   <div className="mt-1 rounded-lg bg-[#f5ece6] p-2 text-xs text-stone-700">

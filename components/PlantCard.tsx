@@ -1,13 +1,13 @@
-"use client"
+﻿"use client"
 
 import { useRouter } from "next/navigation"
 import { daysUntilDue, effectiveFreq, type Plant, calculateWatering } from "@/lib/plants"
 import { useState } from "react"
 
-export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summerStart, summerEnd, health }: {
+export default function PlantCard({ plant, onWater, onMist, photoUrl, summerStart, summerEnd, health }: {
   plant: Plant
   onWater: () => void
-  onWaterMist: () => void
+  onMist: () => void
   health?: string
   photoUrl?: string
   summerStart: number
@@ -19,7 +19,7 @@ export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summe
   const amount = calculateWatering(plant, new Date(), summerStart, summerEnd)
   const [justWatered, setJustWatered] = useState(false)
   const [justMisted, setJustMisted] = useState(false)
-  const DIA_NOMBRE = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
+  const DIA_NOMBRE = ["domingo", "lunes", "martes", "miÃ©rcoles", "jueves", "viernes", "sÃ¡bado"]
 
   const overdue = due !== null && due < 0
   const dueSoon = due !== null && due >= 0 && due <= 2
@@ -48,37 +48,37 @@ export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summe
       {/* Contenido */}
       <div className="mb-3">
         <h3 className="font-serif text-xl font-semibold text-stone-800 leading-tight">
-          {health && <span className="mr-1">{health === "green" ? "🟢" : health === "yellow" ? "🟡" : "🔴"}</span>}
+          {health && <span className="mr-1">{health === "green" ? "ðŸŸ¢" : health === "yellow" ? "ðŸŸ¡" : "ðŸ”´"}</span>}
           {plant.name}
         </h3>
         <p className="mt-0.5 text-xs italic text-stone-500">
-          {plant.species ? <em>{plant.species}</em> : <span className="text-stone-400">—</span>}
+          {plant.species ? <em>{plant.species}</em> : <span className="text-stone-400">â€”</span>}
         </p>
         {plant.location && (
           <p className="mt-1 flex items-center gap-1 text-xs text-stone-600">
-            <span>📍</span>{plant.location}
+            <span>ðŸ“</span>{plant.location}
           </p>
         )}
       </div>
 
-      {/* Próximo riego */}
+      {/* PrÃ³ximo riego */}
       <div className={`mb-3 rounded-lg px-2.5 py-1.5 text-xs ${overdue ? "bg-[#c97b5e]/15 text-[#8a3a1a]" : dueSoon ? "bg-[#efe3c8] text-stone-700" : "bg-stone-100 text-stone-600"}`}>
         {due === null ? (
           <span>Sin riegos registrados</span>
         ) : overdue ? (
           <span className="font-medium">
-            ⚠ Toca regar · {Math.abs(due)} día{Math.abs(due) !== 1 ? "s" : ""} de retraso
+            âš  Toca regar Â· {Math.abs(due)} dÃ­a{Math.abs(due) !== 1 ? "s" : ""} de retraso
             {amount?.kind === "deep" && " (profundo)"}
           </span>
         ) : due === 0 ? (
           <span className="font-medium">
-            {amount?.kind === "deep" ? "🚿" : "💧"} Toca regar hoy
+            {amount?.kind === "deep" ? "ðŸš¿" : "ðŸ’§"} Toca regar hoy
             {amount?.kind === "deep" && " (profundo)"}
           </span>
         ) : (
           <span>
-            {amount?.kind === "deep" ? "🚿" : "💧"} Próximo riego{" "}
-            {amount?.kind === "deep" ? "profundo" : ""} en <b>{due} día{due !== 1 ? "s" : ""}</b>
+            {amount?.kind === "deep" ? "ðŸš¿" : "ðŸ’§"} PrÃ³ximo riego{" "}
+            {amount?.kind === "deep" ? "profundo" : ""} en <b>{due} dÃ­a{due !== 1 ? "s" : ""}</b>
             {due <= 4 && (
               <span className="font-medium"> ({DIA_NOMBRE[new Date(Date.now() + due * 86400000).getDay()]})</span>
             )}
@@ -86,7 +86,7 @@ export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summe
         )}
         {freq && <span className="block text-[10px] opacity-70">cada {freq} d</span>}
         {amount && amount.kind === "light" && (
-          <span className="block text-[10px] opacity-70">💧 {amount.min}–{amount.max} ml</span>
+          <span className="block text-[10px] opacity-70">ðŸ’§ {amount.min}â€“{amount.max} ml</span>
         )}
       </div>
 
@@ -101,19 +101,19 @@ export default function PlantCard({ plant, onWater, onWaterMist, photoUrl, summe
           }}
           className={`flex-1 rounded-lg px-2 py-2 text-sm font-medium text-white transition-all ${justWatered ? "scale-95 bg-[#3a5a2a]" : "bg-[#5a7d4a] hover:bg-[#4a6a3a]"}`}
         >
-          {justWatered ? "✓ Regado" : "💧 Regar"}
+          {justWatered ? "âœ“ Regado" : "ðŸ’§ Regar"}
         </button>
         {plant.misting_enabled && (
           <button
             onClick={(e) => {
               e.stopPropagation()
-              onWaterMist()
+              onMist()
               setJustMisted(true)
               setTimeout(() => setJustMisted(false), 2000)
             }}
             className={`flex-1 rounded-lg px-2 py-2 text-sm font-medium text-white transition-all ${justMisted ? "scale-95 bg-[#3a6a80]" : "bg-[#5a8ca6] hover:bg-[#497691]"}`}
           >
-            {justMisted ? "✓ Hecho" : "💧+🌫"}
+            {justMisted ? "âœ“ Hecho" : "🌫️ Pulverizar"}
           </button>
         )}
       </div>
