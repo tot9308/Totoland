@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import { useMemo, useState } from "react"
 import { supabase } from "@/lib/supabase"
@@ -263,18 +263,16 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
             </button>
           )}
         </div>
+        {editPlant && (
+          <PlantForm
+            householdId={editPlant.household_id}
+            plant={editPlant}
+            onClose={() => setEditPlant(null)}
+            onSaved={async () => {
+              setEditPlant(null)
+            }}
+          />
+        )}
       </div>
-    </div>
-
-    {editPlant && (
-      <PlantForm
-        householdId={editPlant.household_id}
-        plant={editPlant}
-        onClose={() => setEditPlant(null)}
-        onSaved={async () => {
-          setEditPlant(null)
-        }}
-      />
-    )}
   )
 }
