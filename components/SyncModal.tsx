@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react"
 import { supabase } from "@/lib/supabase"
 import { type Plant } from "@/lib/plants"
+import PlantForm from "./PlantForm"
 
 const DIA_LARGO = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]
 
@@ -13,14 +14,22 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
   onWaterTogether: (list: Plant[]) => void
 }) {
   const rowsBase = useMemo(() =>
-    plants.filter(p => p.watering_frequency_days != null && p.status !== "dead"),
+    plants.filter(p => p.status !== "dead"),
   [plants])
 
+  const rowsWithFreq = useMemo(() =>
+    rowsBase.filter(p => p.watering_frequency_days != null),
+  [rowsBase])
+
+  const plantsNoFreq = useMemo(() =>
+    rowsBase.filter(p => !p.watering_frequency_days),
+  [rowsBase])
+
   const defaultDow = useMemo(() => {
-    const withLast = rowsBase.filter(p => p.last_watered_at)
+    const withLast = rowsWithFreq.filter(p => p.last_watered_at)
     if (withLast.length) return new Date(withLast[0].last_watered_at!).getDay()
     return 2
-  }, [rowsBase])
+  }, [rowsWithFreq])
 
   const [cycle, setCycle] = useState(7)
   const [tol, setTol] = useState(2)
@@ -29,17 +38,33 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
   const [selected, setSelected] = useState<Record<string, boolean>>({})
   const [busy, setBusy] = useState(false)
   const [applied, setApplied] = useState(false)
+  const [editPlant, setEditPlant] = useState<Plant | null>(null)
 
   const weekly = cycle % 7 === 0
 
   const rows = useMemo(() => {
-    return rowsBase.map(p => {
+    return rowsWithFreq.map(p => {
       const f = Number(p.watering_frequency_days)
-      const k = Math.max(1, Math.round(f / cycle))
+      // Probar redondeo normal, hacia arriba y hacia abajo para encontrar el mejor ajuste
+      const candidates = [
+        Math.max(1, Math.round(f / cycle)),
+        Math.max(1, Math.floor(f / cycle)),
+        Math.max(1, Math.ceil(f / cycle)),
+      ]
+      let bestK = candidates[0]
+      let bestDiff = Math.abs(candidates[0] * cycle - f)
+      for (let ci = 1; ci < candidates.length; ci++) {
+        const k = candidates[ci]
+        const d = Math.abs(k * cycle - f)
+        if (d < bestDiff) {
+          bestDiff = d
+          bestK = k
+        }
+      }
+      const k = bestK
       const mult = k * cycle
       const diff = mult - f
       const fits = Math.abs(diff) <= tol
-
       if (fits && weekly) {
         return {
           p, f, mode: "mult" as const, k, diff, change: true,
@@ -71,7 +96,7 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
         days: [] as number[], interval: 1,
       }
     })
-  }, [rowsBase, cycle, tol, dow, weekly])
+  }, [rowsWithFreq, cycle, tol, dow, weekly])
 
   function isSel(id: string) { return selected[id] ?? true }
   const selRows = rows.filter(r => r.change && isSel(r.p.id))
@@ -156,7 +181,7 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
             Ciclo base
             <select value={cycle} onChange={e => { setCycle(Number(e.target.value)); setApplied(false) }}
               className="mt-1 w-full rounded border border-stone-300 px-2 py-2">
-              {[5, 6, 7, 8, 10, 14].map(c => <option key={c} value={c}>{c} días</option>)}
+              {[5, 6, 7, 8, 10, 14, 21].map(c => <option key={c} value={c}>{c} días</option>)}
             </select>
           </label>
           <label className="block text-sm text-stone-800">
@@ -203,6 +228,25 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
           {rows.length === 0 && <p className="text-sm text-stone-600">Ninguna planta tiene frecuencia.</p>}
         </ul>
 
+        {plantsNoFreq.length > 0 && (
+          <div className="mb-3 rounded bg-[#fef3c7] p-2 border border-[#f59e0b]/30">
+            <p className="mb-1 text-xs text-[#854d0e]">⚠️ Plantas sin frecuencia asignada:</p>
+            <ul className="space-y-1 text-xs text-stone-700">
+              {plantsNoFreq.map(p => (
+                <li key={p.id} className="flex items-center justify-between gap-2">
+                  <span className="flex-1">{p.name}</span>
+                  <button
+                    onClick={() => setEditPlant(p)}
+                    className="rounded border border-stone-300 px-2 py-1 text-xs text-stone-600 hover:bg-stone-100"
+                  >
+                    Configurar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
         <p className="mb-3 text-xs text-stone-600">{selRows.length} planta(s) se van a sincronizar.</p>
 
         <div className="flex flex-wrap justify-end gap-2">
@@ -221,5 +265,16 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
         </div>
       </div>
     </div>
+
+    {editPlant && (
+      <PlantForm
+        householdId={editPlant.household_id}
+        plant={editPlant}
+        onClose={() => setEditPlant(null)}
+        onSaved={async () => {
+          setEditPlant(null)
+        }}
+      />
+    )}
   )
 }

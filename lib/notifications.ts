@@ -29,6 +29,7 @@ export type NotificationPlantRow = {
   drainage: boolean | null
   last_deep_watering_at: string | null
   misting_enabled: boolean | null
+  misting_notifications: boolean | null
   misting_frequency_days: number | null
   last_misted_at: string | null
   recovery_check_at: string | null
@@ -62,6 +63,7 @@ export type HouseholdAdvice = {
   summerStart: number
   summerEnd: number
   inVacation: boolean
+  profile_misting_notifications: boolean
   advices: PlantAdvice[]
 }
 
@@ -94,6 +96,7 @@ export function toPlant(row: NotificationPlantRow): Plant {
     last_watered_at: row.last_watered_at,
     status: (row.plant_status ?? "alive") as "alive" | "dead",
     misting_enabled: row.misting_enabled ?? false,
+    misting_notifications: row.misting_notifications ?? true,
     notes: null,
     main_photo_path: null,
     care_tips: null,
@@ -180,6 +183,7 @@ export function collectNotifications(
         summerStart,
         summerEnd,
         inVacation: isVacation(row.vacation_start, row.vacation_end, todayStr),
+        profile_misting_notifications: row.misting_notifications ?? true,
         advices: [],
       }
       byHousehold.set(row.household_id, ha)
@@ -198,7 +202,9 @@ export function buildDailyPush(ha: HouseholdAdvice): DailyPush | null {
 
   const due = ha.advices.filter(a => a.due !== null && a.due <= 0)
   const checks = ha.advices.filter(a => a.recoveryDue)
-  const mist = ha.advices.filter(a => a.needsMisting)
+  const mist = ha.profile_misting_notifications
+    ? ha.advices.filter(a => a.needsMisting)
+    : []
 
   if (due.length === 0 && checks.length === 0 && mist.length === 0) return null
 

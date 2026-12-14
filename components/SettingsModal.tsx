@@ -27,6 +27,7 @@ export default function SettingsModal({ householdId, userId, summerStart, summer
   const [vacConfirm, setVacConfirm] = useState(false)
   const [vacAffected, setVacAffected] = useState<Plant[]>([])
   const [vacPending, setVacPending] = useState<{ start: string; end: string } | null>(null)
+  const [mistingNotifications, setMistingNotifications] = useState(true)
 
   useEffect(() => {
     (async () => {
@@ -38,6 +39,9 @@ export default function SettingsModal({ householdId, userId, summerStart, summer
         .select("id")
         .eq("user_id", userId)
       setSubsCount(subs?.length ?? 0)
+      // Cargar toggle de notificaciones de pulverización
+      const { data: prof } = await supabase.from("profiles").select("misting_notifications").eq("id", userId).single()
+      setMistingNotifications(prof?.misting_notifications ?? true)
     })()
   }, [userId])
 
@@ -171,6 +175,13 @@ export default function SettingsModal({ householdId, userId, summerStart, summer
         }
       }
     } catch {}
+  }
+
+  async function toggleMistingNotifications() {
+    const next = !mistingNotifications
+    await supabase.from("profiles").update({ misting_notifications: next }).eq("id", userId)
+    setMistingNotifications(next)
+    alert(next ? "Notificaciones de pulverización activadas ✅" : "Notificaciones de pulverización desactivadas ✅")
   }
 
   async function setMute(v: string) {
@@ -401,6 +412,14 @@ export default function SettingsModal({ householdId, userId, summerStart, summer
               Silenciado hasta el {new Date(muteUntil).toLocaleDateString("es-ES")}.
             </p>
           )}
+          <label className="block text-sm text-stone-800 mt-2">
+            🌫️ Recibir avisos de pulverización de hojas
+            <label className="inline-flex items-center gap-2 mt-1">
+              <input type="checkbox" checked={mistingNotifications} onChange={toggleMistingNotifications}
+                className="rounded border-stone-300 text-[#5a7d4a] focus:ring-[#5a7d4a]" />
+              {mistingNotifications ? "Activado ✅" : "Desactivado ❌"}
+            </label>
+          </label>
         </div>
 
         <h3 className="mb-2 text-sm font-semibold text-stone-700">🎨 Aspecto</h3>
