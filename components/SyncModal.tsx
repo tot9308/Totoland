@@ -42,7 +42,6 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
 
   const weekly = cycle % 7 === 0
 
-
   const rows = useMemo(() => {
     return rowsWithFreq.map(p => {
       const f = Number(p.watering_frequency_days)
@@ -151,6 +150,7 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
       alert("Error al aplicar la sincronización: " + (e?.message ?? e))
     }
     setBusy(false)
+  }
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
