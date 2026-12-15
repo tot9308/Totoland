@@ -42,10 +42,10 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
 
   const weekly = cycle % 7 === 0
 
+
   const rows = useMemo(() => {
     return rowsWithFreq.map(p => {
       const f = Number(p.watering_frequency_days)
-      // Probar redondeo normal, hacia arriba y hacia abajo para encontrar el mejor ajuste
       const candidates = [
         Math.max(1, Math.round(f / cycle)),
         Math.max(1, Math.floor(f / cycle)),
@@ -110,7 +110,6 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
     const anchorIso = anchored.toISOString()
     try {
       for (const r of selRows) {
-        // 1) Si la planta no tiene último riego, lo reconstruimos desde su historial real
         let recovered: string | null = null
         if (!r.p.last_watered_at) {
           const { data: ev } = await supabase
@@ -122,8 +121,6 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
           recovered = ev?.[0]?.occurred_at ?? anchorIso
         }
 
-        // 2) El payload NUNCA incluye last_watered_at si la planta ya tenía uno:
-        //    así es imposible que el sync pise un dato real
         const payload: Record<string, unknown> = r.mode === "mult"
           ? {
               watering_days: r.days.join(","),
@@ -154,7 +151,6 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
       alert("Error al aplicar la sincronización: " + (e?.message ?? e))
     }
     setBusy(false)
-  }
 
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
@@ -263,16 +259,15 @@ export default function SyncModal({ plants, onClose, onSaved, onWaterTogether }:
             </button>
           )}
         </div>
-        {editPlant && (
-          <PlantForm
-            householdId={editPlant.household_id}
-            plant={editPlant}
-            onClose={() => setEditPlant(null)}
-            onSaved={async () => {
-              setEditPlant(null)
-            }}
-          />
-        )}
+
+        {editPlant && <PlantForm
+          householdId={editPlant.household_id}
+          plant={editPlant}
+          onClose={() => setEditPlant(null)}
+          onSaved={async () => { setEditPlant(null) }}
+        />}
+
       </div>
+    </div>
   )
 }
