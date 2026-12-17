@@ -12,6 +12,7 @@ export type Plant = {
   last_watered_at: string | null
   status: "alive" | "dead"
   misting_enabled: boolean
+  misting_notifications: boolean | null
   notes: string | null
   main_photo_path: string | null
   care_tips: string | null

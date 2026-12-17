@@ -127,7 +127,7 @@ function makeRow(over: Partial<NotificationPlantRow> = {}): NotificationPlantRow
     watering_frequency_days: 7, watering_frequency_winter_days: null, watering_days: null,
     watering_week_interval: null, watering_anchor: null, watering_style: null,
     pot_diameter_cm: 14, drainage: true, last_deep_watering_at: null,
-    misting_enabled: false, misting_frequency_days: null, last_misted_at: null,
+    misting_enabled: false, misting_notifications: null, misting_frequency_days: null, last_misted_at: null,
     recovery_check_at: null, recovery_step: 0,
     household_id: "h1", household_name: "Casa 1", summer_start_month: 5, summer_end_month: 9,
     vacation_start: null, vacation_end: null,
@@ -162,12 +162,12 @@ test("collectNotifications: misma casa agrupa múltiples plantas", () => {
 })
 
 test("buildDailyPush: en vacaciones -> null", () => {
-  const ha: HouseholdAdvice = { household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: true, advices: [] }
+  const ha: HouseholdAdvice = { household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: true, advices: [], profile_misting_notifications: true }
   assertEqual(buildDailyPush(ha), null, "vacaciones -> null")
 })
 
 test("buildDailyPush: sin nada que hacer -> null", () => {
-  const ha: HouseholdAdvice = { household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false, advices: [] }
+  const ha: HouseholdAdvice = { household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false, advices: [], profile_misting_notifications: true }
   assertEqual(buildDailyPush(ha), null, "sin nada -> null")
 })
 
