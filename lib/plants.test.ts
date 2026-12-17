@@ -28,6 +28,7 @@ function makePlant(over: Partial<Plant> = {}): Plant {
     last_watered_at: null,
     status: "alive",
     misting_enabled: false,
+    misting_notifications: null,
     notes: null,
     main_photo_path: null,
     care_tips: null,

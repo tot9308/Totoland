@@ -173,7 +173,7 @@ test("buildDailyPush: sin nada que hacer -> null", () => {
 
 test("buildDailyPush: riego profundo -> título con 🚿", () => {
   const ha: HouseholdAdvice = {
-    household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false,
+    household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false, profile_misting_notifications: true,
     advices: [{ plant_id: "p1", plant_name: "Planta 1", kind: "deep", min: 100, max: 150, instruction: "Riega hasta que drene", due: 0, freq: 7, needsMisting: false, recoveryDue: false }],
   }
   const push = buildDailyPush(ha)
@@ -184,7 +184,7 @@ test("buildDailyPush: riego profundo -> título con 🚿", () => {
 
 test("buildDailyPush: riego ligero -> sin 🚿", () => {
   const ha: HouseholdAdvice = {
-    household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false,
+    household_id: "h1", household_name: "Casa 1", summerStart: 5, summerEnd: 9, inVacation: false, profile_misting_notifications: true,
     advices: [{ plant_id: "p1", plant_name: "Planta 1", kind: "light", min: 30, max: 60, instruction: "Riega con aproximadamente 30–60 ml", due: 0, freq: 7, needsMisting: false, recoveryDue: false }],
   }
   const push = buildDailyPush(ha)
